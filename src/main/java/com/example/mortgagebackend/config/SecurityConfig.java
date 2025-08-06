@@ -13,6 +13,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod; // Updated import
+import java.util.Optional;
 
 @Configuration
 public class SecurityConfig {
@@ -31,7 +33,7 @@ public class SecurityConfig {
                 .map(user -> new org.springframework.security.core.userdetails.User(
                         user.getEmail(), user.getPassword(),
                         java.util.Collections.singletonList(
-                                new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + user.getRole())))
+                                new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + user.getRole()))))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
@@ -48,7 +50,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/applications/**").hasAnyRole("USER", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/applications/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/applications/**").hasRole("ADMIN") // Updated to HttpMethod.PUT
                 .anyRequest().authenticated());
         return http.build();
     }
